@@ -2,1022 +2,629 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JSecom — Painel de Fornecedores</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>JSecom</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  :root{
-    --bg:#f9f9f7;--white:#fff;--border:#e8e8e4;--border2:#d4d4ce;
-    --text:#1a1a1a;--muted:#6b6b65;--accent:#1a1a1a;
-    --blue:#0071e3;--blue-light:#e8f1fb;--green:#1d8348;--green-light:#eafaf1;
-    --amber:#b7791f;--amber-light:#fef9e7;--red:#c0392b;--red-light:#fdedec;
-    --purple:#6c3483;--purple-light:#f5eef8;
-    --radius:12px;--radius-sm:8px;--radius-lg:16px;
-    --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
-    --shadow-hover:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
-  }
-  body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f5f0;--wh:#fff;--b:#e4e4de;--b2:#ccccc6;
+  --tx:#1a1a1a;--mu:#6b6b65;
+  --blue:#0071e3;--bl:#e8f1fb;
+  --green:#1a7f3c;--gl:#e6f9ee;
+  --amber:#b07020;--al:#fef8e6;
+  --purple:#5e35b1;--pl:#f0ebff;
+  --pink:#c2185b;--pkl:#fde8f2;
+  --r:12px;--rs:8px;--rl:16px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:15px;line-height:1.5;overflow-x:hidden}
 
-  /* SIDEBAR */
-  .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;padding:0}
-  .logo{padding:24px 24px 20px;border-bottom:1px solid var(--border)}
-  .logo-mark{display:flex;align-items:center;gap:10px}
-  .logo-icon{width:34px;height:34px;background:var(--text);border-radius:9px;display:flex;align-items:center;justify-content:center}
-  .logo-icon svg{width:18px;height:18px;fill:white}
-  .logo-name{font-size:17px;font-weight:600;letter-spacing:-.3px}
-  .logo-sub{font-size:11px;color:var(--muted);margin-top:1px}
-  .nav{flex:1;padding:16px 12px;overflow-y:auto}
-  .nav-section{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:0 12px;margin:16px 0 6px}
-  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;color:var(--muted);transition:all .18s;user-select:none}
-  .nav-item:hover{background:#f4f4f0;color:var(--text)}
-  .nav-item.active{background:var(--text);color:white}
-  .nav-item.active .nav-icon{opacity:1}
-  .nav-icon{width:18px;height:18px;opacity:.55;flex-shrink:0}
-  .nav-badge{margin-left:auto;background:#e8e8e4;color:var(--muted);font-size:11px;padding:1px 7px;border-radius:20px;font-weight:500}
-  .nav-item.active .nav-badge{background:rgba(255,255,255,.2);color:white}
+/* ── TOPBAR mobile ── */
+.topbar{display:none;position:fixed;top:0;left:0;right:0;height:54px;background:var(--wh);border-bottom:1px solid var(--b);z-index:200;align-items:center;padding:0 16px;gap:8px}
+.tb-logo{display:flex;align-items:center;gap:8px;flex:1}
+.tb-icon{width:28px;height:28px;background:var(--tx);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.tb-icon svg{width:14px;height:14px;fill:#fff}
+.tb-name{font-size:16px;font-weight:700;letter-spacing:-.3px}
 
-  /* MAIN */
-  .main{margin-left:240px;min-height:100vh;padding:32px 40px}
-  .page{display:none;animation:fadeIn .25s ease}
-  .page.active{display:block}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* ── BOTTOM NAV mobile ── */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--wh);border-top:1px solid var(--b);flex-direction:row}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--mu);font-size:10px;font-weight:500;padding:7px 2px 5px;border:none;background:none;line-height:1}
+.bn-e{font-size:21px}
+.bn.active{color:var(--tx)}
+.bn-dot{width:4px;height:4px;border-radius:50%;background:var(--tx);margin-top:2px;opacity:0}
+.bn.active .bn-dot{opacity:1}
 
-  /* PAGE HEADER */
-  .page-header{margin-bottom:32px}
-  .page-title{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
-  .page-subtitle{font-size:14px;color:var(--muted)}
+/* ── SIDEBAR desktop ── */
+.sidebar{position:fixed;top:0;left:0;width:236px;height:100vh;background:var(--wh);border-right:1px solid var(--b);display:flex;flex-direction:column;z-index:100}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--b)}
+.lm{display:flex;align-items:center;gap:9px}
+.li{width:32px;height:32px;background:var(--tx);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.li svg{width:16px;height:16px;fill:#fff}
+.ln{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.ls{font-size:11px;color:var(--mu)}
+.nav{flex:1;padding:12px 8px;overflow-y:auto}
+.ns{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;padding:0 10px;margin:14px 0 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rs);cursor:pointer;font-size:14px;color:var(--mu);transition:all .15s;user-select:none}
+.ni:hover{background:#f0f0ea;color:var(--tx)}
+.ni.active{background:var(--tx);color:#fff}
+.ni-e{font-size:17px;width:20px;text-align:center;flex-shrink:0}
+.ni-badge{margin-left:auto;background:#e8e8e2;color:var(--mu);font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600}
+.ni.active .ni-badge{background:rgba(255,255,255,.2);color:#fff}
 
-  /* STATS ROW */
-  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
-  .stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;transition:box-shadow .2s}
-  .stat-card:hover{box-shadow:var(--shadow-hover)}
-  .stat-label{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
-  .stat-value{font-size:26px;font-weight:700;letter-spacing:-.5px}
-  .stat-note{font-size:12px;color:var(--muted);margin-top:4px}
-  .stat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
-  .dot-green{background:#22c55e}
-  .dot-blue{background:#3b82f6}
-  .dot-amber{background:#f59e0b}
+/* ── MAIN ── */
+.main{margin-left:236px;min-height:100vh;padding:30px 34px}
+.page{display:none;animation:fadeUp .2s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-  /* SECTION TITLE */
-  .section-title{font-size:18px;font-weight:600;letter-spacing:-.2px;margin-bottom:4px}
-  .section-desc{font-size:13px;color:var(--muted);margin-bottom:20px}
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:24px}
+.ph-t{font-size:25px;font-weight:700;letter-spacing:-.5px;margin-bottom:3px}
+.ph-s{font-size:13px;color:var(--mu)}
 
-  /* FILTER BAR */
-  .filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
-  .filter-btn{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:13px;cursor:pointer;transition:all .15s;color:var(--muted);font-weight:500}
-  .filter-btn:hover{border-color:var(--border2);color:var(--text)}
-  .filter-btn.active{background:var(--text);border-color:var(--text);color:white}
-  .search-input{margin-left:auto;padding:7px 14px;border:1px solid var(--border);border-radius:20px;font-size:13px;outline:none;width:220px;transition:border-color .15s;background:var(--white)}
-  .search-input:focus{border-color:var(--blue)}
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+.sc{background:var(--wh);border:1px solid var(--b);border-radius:var(--r);padding:16px 18px}
+.sc-l{font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.sc-v{font-size:23px;font-weight:700;letter-spacing:-.4px}
+.sc-n{font-size:11px;color:var(--mu);margin-top:3px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+.dg{background:#22c55e}.db{background:#3b82f6}.da{background:#f59e0b}
 
-  /* SUPPLIER GRID */
-  .supplier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
-  .supplier-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;transition:all .2s;cursor:pointer}
-  .supplier-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);border-color:var(--border2)}
-  .sc-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
-  .sc-avatar{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
-  .sc-info{flex:1;min-width:0}
-  .sc-name{font-size:15px;font-weight:600;margin-bottom:3px}
-  .sc-category{font-size:12px;color:var(--muted)}
-  .sc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.1px}
-  .badge-green{background:var(--green-light);color:var(--green)}
-  .badge-blue{background:var(--blue-light);color:#1555a0}
-  .badge-amber{background:var(--amber-light);color:var(--amber)}
-  .badge-purple{background:var(--purple-light);color:var(--purple)}
-  .badge-red{background:var(--red-light);color:var(--red)}
-  .sc-divider{height:1px;background:var(--border);margin:14px 0}
-  .sc-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
-  .sc-row:last-child{margin-bottom:0}
-  .sc-row-label{color:var(--muted);min-width:80px;font-size:12px}
-  .sc-row-val{color:var(--text);font-weight:500}
-  .sc-row a{color:var(--blue);text-decoration:none}
-  .sc-row a:hover{text-decoration:underline}
-  .sc-footer{margin-top:16px;display:flex;gap:8px}
-  .sc-btn{flex:1;padding:9px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid var(--border);background:var(--white);color:var(--text);text-align:center}
-  .sc-btn:hover{background:#f4f4f0}
-  .sc-btn.primary{background:var(--text);color:white;border-color:var(--text)}
-  .sc-btn.primary:hover{background:#333}
-  .highlight-star{color:#f59e0b;margin-right:3px}
+/* ── SECTION ── */
+.sh{font-size:17px;font-weight:600;letter-spacing:-.2px;margin-bottom:3px}
+.sd{font-size:13px;color:var(--mu);margin-bottom:14px}
 
-  /* PRODUCTS TABLE */
-  .products-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-  .btn-add{background:var(--text);color:white;border:none;padding:10px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:7px}
-  .btn-add:hover{background:#333}
-  .products-table-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
-  .products-table{width:100%;border-collapse:collapse}
-  .products-table th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:13px 18px;text-align:left;background:#fafaf8;border-bottom:1px solid var(--border)}
-  .products-table td{padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle}
-  .products-table tr:last-child td{border-bottom:none}
-  .products-table tr:hover td{background:#fafaf8}
-  .prod-img{width:42px;height:42px;border-radius:var(--radius-sm);object-fit:cover;background:#f4f4f0;border:1px solid var(--border)}
-  .prod-img-placeholder{width:42px;height:42px;border-radius:var(--radius-sm);background:#f4f4f0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px}
-  .prod-name{font-weight:500}
-  .prod-link{font-size:12px;color:var(--blue);text-decoration:none;display:block;margin-top:2px}
-  .status-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
-  .status-active{background:var(--green-light);color:var(--green)}
-  .status-draft{background:#f4f4f0;color:var(--muted)}
-  .action-btn{background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:6px;transition:all .15s;font-size:13px}
-  .action-btn:hover{background:#f4f4f0;color:var(--text)}
+/* ── RANKING ── */
+.rt{background:var(--wh);border:1px solid var(--b);border-radius:var(--rl);overflow:hidden;margin-bottom:18px}
+.rr{display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid var(--b);transition:background .12s}
+.rr:last-child{border-bottom:none}
+.rr:hover{background:#fafaf6}
+.rn{width:25px;height:25px;border-radius:50%;background:#f0f0ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--mu)}
+.rn1{background:#fef8e6;color:#b07020}
+.rn2{background:#f0f0ea;color:#555}
+.rn3{background:#f0ebff;color:#5e35b1}
+.ri{flex:1;min-width:0}
+.ri-n{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-c{font-size:11px;color:var(--mu)}
+.rm{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap;flex-shrink:0}
+.bw{width:64px;flex-shrink:0}
+.bb-bg{height:4px;background:#ebebeb;border-radius:2px;overflow:hidden}
+.bb-f{height:4px;border-radius:2px;background:var(--tx)}
 
-  /* MODAL */
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);animation:fadeIn .15s ease}
-  .modal-overlay.open{display:flex}
-  .modal{background:var(--white);border-radius:var(--radius-lg);padding:32px;width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.15)}
-  .modal-title{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
-  .modal-subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
-  .form-group{margin-bottom:18px}
-  .form-label{font-size:13px;font-weight:500;margin-bottom:7px;display:block;color:var(--text)}
-  .form-input,.form-textarea,.form-select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;transition:border-color .15s;background:var(--white);font-family:inherit;color:var(--text)}
-  .form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.08)}
-  .form-textarea{resize:vertical;min-height:90px}
-  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .form-hint{font-size:12px;color:var(--muted);margin-top:5px}
-  .form-actions{display:flex;gap:10px;margin-top:24px}
-  .btn-cancel{flex:1;padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);font-size:14px;cursor:pointer;font-weight:500;transition:all .15s}
-  .btn-cancel:hover{background:#f4f4f0}
-  .btn-save{flex:2;padding:11px;border-radius:var(--radius-sm);border:none;background:var(--text);color:white;font-size:14px;cursor:pointer;font-weight:600;transition:background .15s}
-  .btn-save:hover{background:#333}
-  .upload-area{border:1.5px dashed var(--border2);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;transition:all .2s}
-  .upload-area:hover{border-color:var(--blue);background:var(--blue-light)}
-  .upload-icon{font-size:28px;margin-bottom:8px}
-  .upload-text{font-size:13px;color:var(--muted)}
-  .upload-text strong{color:var(--blue)}
-  .photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .photo-thumb{width:64px;height:64px;border-radius:var(--radius-sm);object-fit:cover;border:1px solid var(--border)}
+/* ── BADGES ── */
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.bg{background:var(--gl);color:var(--green)}
+.bb{background:var(--bl);color:#1555a0}
+.ba{background:var(--al);color:var(--amber)}
+.bp{background:var(--pl);color:var(--purple)}
+.bpk{background:var(--pkl);color:var(--pink)}
 
-  /* RANKING TABLE */
-  .ranking-table{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:24px}
-  .ranking-row{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
-  .ranking-row:last-child{border-bottom:none}
-  .ranking-row:hover{background:#fafaf8}
-  .rank-num{width:28px;height:28px;border-radius:50%;background:#f4f4f0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
-  .rank-1{background:#fef9e7;color:#b7791f}
-  .rank-2{background:#f4f4f0;color:#555}
-  .rank-3{background:#fdf2f8;color:#6c3483}
-  .rank-info{flex:1}
-  .rank-name{font-size:14px;font-weight:500}
-  .rank-cat{font-size:12px;color:var(--muted)}
-  .rank-margin{font-size:13px;font-weight:600;color:var(--green)}
-  .rank-bar-wrap{width:100px}
-  .rank-bar-bg{height:5px;background:#f0f0ec;border-radius:3px;overflow:hidden}
-  .rank-bar-fill{height:5px;border-radius:3px;background:var(--text);transition:width .6s ease}
+/* ── FILTER BAR ── */
+.fb{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fb::-webkit-scrollbar{display:none}
+.fbtn{padding:7px 14px;border-radius:20px;border:1px solid var(--b);background:var(--wh);font-size:13px;cursor:pointer;color:var(--mu);font-weight:500;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.fbtn:hover,.fbtn.active{background:var(--tx);border-color:var(--tx);color:#fff}
 
-  /* TOOLTIP */
-  .tooltip-wrap{position:relative}
-  .tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a1a1a;color:white;font-size:12px;padding:5px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:200}
-  .tooltip-wrap:hover .tooltip{opacity:1}
+/* ── SEARCH ── */
+.swrap{margin-bottom:18px;position:relative}
+.swrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mu);pointer-events:none}
+.sinp{width:100%;padding:9px 13px 9px 34px;border:1px solid var(--b);border-radius:22px;font-size:14px;outline:none;background:var(--wh);transition:border-color .15s;color:var(--tx)}
+.sinp:focus{border-color:var(--blue)}
 
-  /* EMPTY STATE */
-  .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
-  .empty-icon{font-size:40px;margin-bottom:12px}
-  .empty-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px}
-  .empty-desc{font-size:13px}
+/* ── SUPPLIER GRID ── */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.scard{background:var(--wh);border:1px solid var(--b);border-radius:var(--rl);padding:18px;cursor:pointer;transition:all .18s}
+.scard:hover{box-shadow:0 4px 18px rgba(0,0,0,.07);transform:translateY(-2px)}
+.scard:active{transform:scale(.98)}
+.sch{display:flex;align-items:flex-start;gap:11px;margin-bottom:13px}
+.sav{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.si{flex:1;min-width:0}
+.si-n{font-size:15px;font-weight:600;margin-bottom:2px}
+.si-c{font-size:12px;color:var(--mu)}
+.sbadges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.sdesc{font-size:12px;color:var(--mu);line-height:1.55;margin-bottom:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sdiv{height:1px;background:var(--b);margin:11px 0}
+.srow{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:13px}
+.srow:last-child{margin-bottom:0}
+.srl{color:var(--mu);font-size:11px;min-width:70px;flex-shrink:0}
+.srv{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srv a{color:var(--blue);text-decoration:none}
 
-  /* NOTIFICATION */
-  .notif{position:fixed;top:24px;right:24px;background:var(--text);color:white;padding:12px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;z-index:1000;animation:slideIn .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-  @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+/* ── PRODUCTS ── */
+.prod-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.btn-add{background:var(--tx);color:#fff;border:none;padding:10px 18px;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{background:var(--wh);border:1px solid var(--b);border-radius:var(--r);padding:14px 15px;display:flex;align-items:center;gap:12px}
+.pcard-img{width:46px;height:46px;border-radius:var(--rs);background:#f0f0ea;border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+.pcard-img img{width:46px;height:46px;object-fit:cover}
+.pcard-info{flex:1;min-width:0}
+.pcard-n{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-m{font-size:12px;color:var(--mu);margin-top:2px}
+.pcard-m a{color:var(--blue);text-decoration:none}
+.pcard-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.pcard-p{font-size:14px;font-weight:700}
+.pactions{display:flex;gap:3px}
+.act{background:none;border:none;cursor:pointer;font-size:15px;padding:4px 5px;border-radius:6px;color:var(--mu)}
+.act:hover{background:#f0f0ea}
+.spill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px}
+.spa{background:var(--gl);color:var(--green)}
+.spd{background:#f0f0ea;color:var(--mu)}
 
-  /* DETAIL PANEL */
-  .detail-panel{position:fixed;top:0;right:-520px;width:500px;height:100vh;background:var(--white);border-left:1px solid var(--border);z-index:300;transition:right .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:32px}
-  .detail-panel.open{right:0}
-  .dp-close{position:absolute;top:20px;right:20px;background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .15s}
-  .dp-close:hover{background:#f4f4f0;color:var(--text)}
-  .dp-avatar{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;margin-bottom:16px}
-  .dp-name{font-size:22px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
-  .dp-cat{font-size:14px;color:var(--muted);margin-bottom:16px}
-  .dp-section{margin-top:24px}
-  .dp-section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px}
-  .dp-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
-  .dp-row:last-child{border-bottom:none}
-  .dp-row-label{color:var(--muted)}
-  .dp-row-val{font-weight:500}
-  .dp-products{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .dp-product-tag{background:#f4f4f0;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500}
+/* ── EMPTY ── */
+.empty{text-align:center;padding:50px 20px;color:var(--mu)}
+.ei{font-size:44px;margin-bottom:10px}
+.et{font-size:16px;font-weight:600;color:var(--tx);margin-bottom:5px}
+.ed{font-size:13px}
 
-  @media(max-width:900px){
-    .sidebar{transform:translateX(-100%)}
-    .main{margin-left:0;padding:20px}
-    .stats-row{grid-template-columns:repeat(2,1fr)}
-  }
+/* ── SHEET ── */
+.sh-ov{position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:400;display:none;align-items:flex-end;justify-content:center}
+.sh-ov.open{display:flex}
+.sheet{background:var(--wh);border-radius:20px 20px 0 0;padding:22px 20px 40px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.sh-drag{width:36px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 16px}
+.sh-close{position:absolute;top:18px;right:14px;background:none;border:none;font-size:20px;color:var(--mu);cursor:pointer;padding:4px 8px;border-radius:8px}
+.sh-close:hover{background:#f0f0ea}
+.dp-av{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px}
+.dp-n{font-size:20px;font-weight:700;margin-bottom:2px}
+.dp-c{font-size:13px;color:var(--mu);margin-bottom:11px}
+.dp-sec{margin-top:18px}
+.dp-st{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);margin-bottom:9px}
+.dp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--b);font-size:14px;gap:12px}
+.dp-row:last-child{border-bottom:none}
+.dp-rl{color:var(--mu);flex-shrink:0}
+.dp-rv{font-weight:500;text-align:right;word-break:break-word}
+.dp-rv a{color:var(--blue);text-decoration:none}
+.dp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.dp-tag{background:#f0f0ea;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500}
+.dp-cta{display:block;margin-top:18px;padding:13px;background:var(--tx);color:#fff;border-radius:var(--rs);text-align:center;text-decoration:none;font-weight:700;font-size:14px}
+
+/* ── MODAL ── */
+.m-ov{position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:600;display:none;align-items:flex-end;justify-content:center}
+.m-ov.open{display:flex}
+.modal{background:var(--wh);border-radius:20px 20px 0 0;padding:20px 18px 32px;width:100%;max-width:580px;max-height:93vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.m-drag{width:36px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 16px}
+.m-t{font-size:19px;font-weight:700;margin-bottom:3px}
+.m-s{font-size:13px;color:var(--mu);margin-bottom:18px}
+.fg{margin-bottom:14px}
+.fl{font-size:13px;font-weight:500;display:block;margin-bottom:5px}
+.fi,.fta,.fsel{width:100%;padding:11px 12px;border:1px solid var(--b);border-radius:var(--rs);font-size:15px;outline:none;background:var(--wh);font-family:inherit;color:var(--tx);-webkit-appearance:none;transition:border-color .15s}
+.fi:focus,.fta:focus,.fsel:focus{border-color:var(--blue)}
+.fta{resize:vertical;min-height:80px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fhint{font-size:12px;color:var(--mu);margin-top:4px}
+.fac{display:flex;gap:10px;margin-top:18px;position:sticky;bottom:0;background:var(--wh);padding-top:12px}
+.btn-c{flex:1;padding:13px;border-radius:var(--rs);border:1px solid var(--b);background:var(--wh);font-size:15px;cursor:pointer;font-weight:500}
+.btn-sv{flex:2;padding:13px;border-radius:var(--rs);border:none;background:var(--tx);color:#fff;font-size:15px;cursor:pointer;font-weight:700}
+.uarea{border:1.5px dashed var(--b2);border-radius:var(--rs);padding:18px;text-align:center;cursor:pointer}
+.uarea:active{background:var(--bl)}
+.ui{font-size:26px;margin-bottom:5px}
+.ut{font-size:13px;color:var(--mu)}
+.ut strong{color:var(--blue)}
+.pp{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.pp img{width:58px;height:58px;border-radius:var(--rs);object-fit:cover;border:1px solid var(--b)}
+.lrow{display:flex;gap:8px}
+.lrow .fi{flex:1}
+.fbtn2{padding:11px 13px;background:var(--tx);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
+
+/* ── NOTIF ── */
+.notif{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:22px;font-size:13px;font-weight:500;z-index:900;white-space:nowrap;pointer-events:none;animation:nIn .2s ease}
+@keyframes nIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── INFO CARDS ── */
+.ic2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.ic{background:var(--wh);border:1px solid var(--b);border-radius:var(--r);padding:15px}
+.ic-t{font-size:13px;font-weight:600;margin-bottom:7px}
+.ic-b{font-size:12px;color:var(--mu);line-height:1.6}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .topbar{display:flex}
+  .bnav{display:flex}
+  .main{margin-left:0;padding:66px 14px 72px}
+  .ph-t{font-size:21px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .sc{padding:13px 14px}
+  .sc-v{font-size:21px}
+  .sg{grid-template-columns:1fr}
+  .ic2{grid-template-columns:1fr}
+  .rkgrid > div + div{margin-top:20px}
+  .f2{grid-template-columns:1fr}
+  .rr{padding:10px 13px}
+}
+@media(min-width:769px){
+  .rkgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .sh-ov{align-items:center}
+  .sheet{border-radius:var(--rl);padding:26px 26px 34px}
+  .sh-drag{display:none}
+  .m-ov{align-items:center}
+  .modal{border-radius:var(--rl);padding:30px 28px 34px}
+  .m-drag{display:none}
+  .fac{position:static}
+}
 </style>
 </head>
 <body>
 
-<!-- SIDEBAR -->
+<!-- TOPBAR mobile -->
+<div class="topbar">
+  <div class="tb-logo">
+    <div class="tb-icon"><svg viewBox="0 0 20 20"><path d="M10 2L3 6v8l7 4 7-4V6L10 2zm0 2.2l4.8 2.8L10 9.8 5.2 7 10 4.2zm-5 4.2l4.5 2.6v5.2L5 13.6V8.4zm6 7.8V11l4.5-2.6v5.2L11 16.2z"/></svg></div>
+    <span class="tb-name">JSecom</span>
+  </div>
+</div>
+
+<!-- SIDEBAR desktop -->
 <nav class="sidebar">
   <div class="logo">
-    <div class="logo-mark">
-      <div class="logo-icon">
-        <svg viewBox="0 0 20 20"><path d="M10 2L3 6v8l7 4 7-4V6L10 2zm0 2.2l4.8 2.8L10 9.8 5.2 7 10 4.2zm-5 4.2l4.5 2.6v5.2L5 13.6V8.4zm6 7.8V11l4.5-2.6v5.2L11 16.2z"/></svg>
-      </div>
-      <div>
-        <div class="logo-name">JSecom</div>
-        <div class="logo-sub">Painel de Fornecedores</div>
-      </div>
+    <div class="lm">
+      <div class="li"><svg viewBox="0 0 20 20"><path d="M10 2L3 6v8l7 4 7-4V6L10 2zm0 2.2l4.8 2.8L10 9.8 5.2 7 10 4.2zm-5 4.2l4.5 2.6v5.2L5 13.6V8.4zm6 7.8V11l4.5-2.6v5.2L11 16.2z"/></svg></div>
+      <div><div class="ln">JSecom</div><div class="ls">Painel de Fornecedores</div></div>
     </div>
   </div>
   <div class="nav">
-    <div class="nav-section">Principal</div>
-    <div class="nav-item active" onclick="showPage('dashboard')">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 000 2h14a1 1 0 000-2H3zm0 4a1 1 0 000 2h8a1 1 0 000-2H3zm0 4a1 1 0 000 2h5a1 1 0 000-2H3z"/></svg>
-      Visão Geral
-    </div>
-    <div class="nav-item" onclick="showPage('suppliers')">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
-      Fornecedores
-      <span class="nav-badge">18</span>
-    </div>
-    <div class="nav-item" onclick="showPage('ranking')">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
-      Produtos Quentes
-    </div>
-    <div class="nav-section">Minha Loja</div>
-    <div class="nav-item" onclick="showPage('products')">
-      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4z" clip-rule="evenodd"/></svg>
-      Meus Produtos
-      <span class="nav-badge" id="prod-count">0</span>
-    </div>
+    <div class="ns">Principal</div>
+    <div class="ni active" onclick="goPage('dashboard',this)"><span class="ni-e">🏠</span>Visão Geral</div>
+    <div class="ni" onclick="goPage('suppliers',this)"><span class="ni-e">🏭</span>Fornecedores<span class="ni-badge">18</span></div>
+    <div class="ni" onclick="goPage('ranking',this)"><span class="ni-e">🔥</span>Produtos Quentes</div>
+    <div class="ns">Minha Loja</div>
+    <div class="ni" onclick="goPage('products',this)"><span class="ni-e">📦</span>Meus Produtos<span class="ni-badge" id="nb">0</span></div>
   </div>
 </nav>
+
+<!-- BOTTOM NAV mobile -->
+<div class="bnav">
+  <button class="bn active" onclick="goPage('dashboard',this)" id="bn-dashboard"><span class="bn-e">🏠</span><span>Início</span><span class="bn-dot"></span></button>
+  <button class="bn" onclick="goPage('suppliers',this)" id="bn-suppliers"><span class="bn-e">🏭</span><span>Fornecedores</span><span class="bn-dot"></span></button>
+  <button class="bn" onclick="goPage('ranking',this)" id="bn-ranking"><span class="bn-e">🔥</span><span>Top Produtos</span><span class="bn-dot"></span></button>
+  <button class="bn" onclick="goPage('products',this)" id="bn-products"><span class="bn-e">📦</span><span>Minha Loja</span><span class="bn-dot"></span></button>
+</div>
 
 <!-- MAIN -->
 <main class="main">
 
-  <!-- DASHBOARD -->
-  <div class="page active" id="page-dashboard">
-    <div class="page-header">
-      <div class="page-title">Visão Geral</div>
-      <div class="page-subtitle">Bem-vindo ao JSecom — seu hub de fornecedores e produtos para marketplace</div>
-    </div>
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-label">Fornecedores</div>
-        <div class="stat-value">18</div>
-        <div class="stat-note"><span class="stat-dot dot-green"></span>Verificados e ativos</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Nichos Cobertos</div>
-        <div class="stat-value">7</div>
-        <div class="stat-note"><span class="stat-dot dot-blue"></span>Eletrônicos, Beleza, Moda...</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Margem Média</div>
-        <div class="stat-value">48%</div>
-        <div class="stat-note"><span class="stat-dot dot-green"></span>Nos melhores nichos</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Produtos Meus</div>
-        <div class="stat-value" id="dash-prod-count">0</div>
-        <div class="stat-note"><span class="stat-dot dot-amber"></span>Cadastrados no painel</div>
-      </div>
-    </div>
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="ph"><div class="ph-t">Visão Geral 👋</div><div class="ph-s">Seu hub de e-commerce no Brasil</div></div>
+  <div class="stats">
+    <div class="sc"><div class="sc-l">Fornecedores</div><div class="sc-v">18</div><div class="sc-n"><span class="dot dg"></span>Verificados</div></div>
+    <div class="sc"><div class="sc-l">Nichos</div><div class="sc-v">7</div><div class="sc-n"><span class="dot db"></span>Categorias</div></div>
+    <div class="sc"><div class="sc-l">Margem Média</div><div class="sc-v">48%</div><div class="sc-n"><span class="dot dg"></span>Top nichos</div></div>
+    <div class="sc"><div class="sc-l">Meus Produtos</div><div class="sc-v" id="d-cnt">0</div><div class="sc-n"><span class="dot da"></span>Cadastrados</div></div>
+  </div>
+  <div class="sh">🏆 Top Nichos 2025–26</div>
+  <div class="sd">Maiores volumes e margens no ML e Shopee</div>
+  <div class="rt">
+    <div class="rr"><div class="rn rn1">1</div><div class="ri"><div class="ri-n">Beleza & Skincare</div><div class="ri-c">Cosméticos, skincare, cabelos</div></div><div class="rm">+60%</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:95%"></div></div></div></div>
+    <div class="rr"><div class="rn rn1">2</div><div class="ri"><div class="ri-n">Eletrônicos & Gadgets</div><div class="ri-c">Acessórios, smartwatch, fones</div></div><div class="rm">+45%</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:88%"></div></div></div></div>
+    <div class="rr"><div class="rn rn2">3</div><div class="ri"><div class="ri-n">Moda & Fitness</div><div class="ri-c">Roupas, calçados, esportivo</div></div><div class="rm">+55%</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:82%"></div></div></div></div>
+    <div class="rr"><div class="rn rn2">4</div><div class="ri"><div class="ri-n">Casa & Decoração</div><div class="ri-c">Organização, luminárias</div></div><div class="rm">+50%</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:75%"></div></div></div></div>
+    <div class="rr"><div class="rn rn3">5</div><div class="ri"><div class="ri-n">Pet Shop</div><div class="ri-c">Higiene, petiscos, brinquedos</div></div><div class="rm">+42%</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:68%"></div></div></div></div>
+    <div class="rr"><div class="rn rn3">6</div><div class="ri"><div class="ri-n">Suplementos & Saúde</div><div class="ri-c">Whey, colágeno, vitaminas</div></div><div class="rm">+40%</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:60%"></div></div></div></div>
+  </div>
+  <div class="ic2">
+    <div class="ic"><div class="ic-t">💡 Dica para iniciantes</div><div class="ic-b">Comece com <strong>beleza e utilidades domésticas</strong>. Produtos leves, frete barato, alta margem e giro rápido — ideal para ML e Shopee.</div></div>
+    <div class="ic"><div class="ic-t">📊 Mercado 2025</div><div class="ic-b">E-commerce BR deve faturar <strong>R$ 234,9 bi</strong> em 2025. ML e Shopee concentram +60% das transações online do país.</div></div>
+  </div>
+</div>
 
-    <div class="section-title">🔥 Top Nichos para Marketplaces em 2025–26</div>
-    <div class="section-desc">Categorias com maior volume de buscas e melhores margens no Mercado Livre e Shopee</div>
+<!-- FORNECEDORES -->
+<div class="page" id="page-suppliers">
+  <div class="ph"><div class="ph-t">Fornecedores 🏭</div><div class="ph-s">18 fornecedores — toque para ver detalhes completos</div></div>
+  <div class="swrap">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M14.5 14.5l3 3" stroke-linecap="round"/></svg>
+    <input class="sinp" type="text" placeholder="Buscar fornecedor..." oninput="searchS(this.value)">
+  </div>
+  <div class="fb" id="fb">
+    <button class="fbtn active" onclick="filterS('todos',this)">Todos</button>
+    <button class="fbtn" onclick="filterS('Eletrônicos',this)">⚡ Eletrônicos</button>
+    <button class="fbtn" onclick="filterS('Beleza',this)">💄 Beleza</button>
+    <button class="fbtn" onclick="filterS('Moda',this)">👗 Moda</button>
+    <button class="fbtn" onclick="filterS('Casa',this)">🏠 Casa</button>
+    <button class="fbtn" onclick="filterS('Pet',this)">🐾 Pet</button>
+    <button class="fbtn" onclick="filterS('Variedades',this)">🛍 Variedades</button>
+  </div>
+  <div class="sg" id="sg"></div>
+</div>
 
-    <div class="ranking-table">
-      <div class="ranking-row">
-        <div class="rank-num rank-1">1</div>
-        <div class="rank-info"><div class="rank-name">Beleza & Skincare</div><div class="rank-cat">Cosméticos, skincare, cabelos</div></div>
-        <div class="rank-margin">+60% margem</div>
-        <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:95%"></div></div></div>
-      </div>
-      <div class="ranking-row">
-        <div class="rank-num rank-1">2</div>
-        <div class="rank-info"><div class="rank-name">Eletrônicos & Gadgets</div><div class="rank-cat">Acessórios, smartwatch, fones</div></div>
-        <div class="rank-margin">+45% margem</div>
-        <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:88%"></div></div></div>
-      </div>
-      <div class="ranking-row">
-        <div class="rank-num rank-2">3</div>
-        <div class="rank-info"><div class="rank-name">Moda & Fitness</div><div class="rank-cat">Roupas, calçados, esportivo</div></div>
-        <div class="rank-margin">+55% margem</div>
-        <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:82%"></div></div></div>
-      </div>
-      <div class="ranking-row">
-        <div class="rank-num rank-2">4</div>
-        <div class="rank-info"><div class="rank-name">Casa & Decoração</div><div class="rank-cat">Organização, utilidades, luminárias</div></div>
-        <div class="rank-margin">+50% margem</div>
-        <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:75%"></div></div></div>
-      </div>
-      <div class="ranking-row">
-        <div class="rank-num rank-3">5</div>
-        <div class="rank-info"><div class="rank-name">Pet Shop</div><div class="rank-cat">Higiene, petiscos, brinquedos</div></div>
-        <div class="rank-margin">+42% margem</div>
-        <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:68%"></div></div></div>
-      </div>
-      <div class="ranking-row">
-        <div class="rank-num rank-3">6</div>
-        <div class="rank-info"><div class="rank-name">Suplementos & Saúde</div><div class="rank-cat">Whey, colágeno, vitaminas</div></div>
-        <div class="rank-margin">+40% margem</div>
-        <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:60%"></div></div></div>
-      </div>
+<!-- RANKING -->
+<div class="page" id="page-ranking">
+  <div class="ph"><div class="ph-t">Produtos Quentes 🔥</div><div class="ph-s">Maiores saídas nos marketplaces do Brasil</div></div>
+  <div class="rkgrid">
+    <div>
+      <div class="sh">🛒 Mercado Livre</div><div class="sd">Top em vendas 2025</div>
+      <div class="rt" id="ml-r"></div>
     </div>
-
-    <div style="display:flex;gap:12px;margin-top:8px">
-      <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;flex:1">
-        <div style="font-size:13px;font-weight:600;margin-bottom:12px">💡 Dica JSecom</div>
-        <div style="font-size:13px;color:var(--muted);line-height:1.7">Para começar com baixo investimento, foque em <strong>acessórios de beleza e utilidades domésticas</strong>. São produtos leves (frete barato), alta margem e giro rápido — ótimos para quem está começando no ML e Shopee.</div>
-      </div>
-      <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;flex:1">
-        <div style="font-size:13px;font-weight:600;margin-bottom:12px">📊 Mercado 2025</div>
-        <div style="font-size:13px;color:var(--muted);line-height:1.7">O e-commerce brasileiro deve faturar <strong>R$ 234,9 bilhões</strong> em 2025. O setor de moda lidera com 38% das vendas. Eletrônicos crescem 13% ao ano. Shopee e ML concentram mais de 60% das transações online.</div>
-      </div>
+    <div>
+      <div class="sh">🛍 Shopee</div><div class="sd">Top em vendas 2025</div>
+      <div class="rt" id="sp-r"></div>
     </div>
   </div>
+  <div class="sh" style="margin-top:6px">💰 Maior Margem</div><div class="sd">Por lucratividade estimada para revendedores</div>
+  <div class="rt" id="mg-r"></div>
+</div>
 
-  <!-- FORNECEDORES -->
-  <div class="page" id="page-suppliers">
-    <div class="page-header">
-      <div class="page-title">Fornecedores</div>
-      <div class="page-subtitle">18 fornecedores verificados — clique em qualquer card para ver detalhes completos</div>
-    </div>
-    <div class="filter-bar">
-      <button class="filter-btn active" onclick="filterSuppliers('todos',this)">Todos</button>
-      <button class="filter-btn" onclick="filterSuppliers('Eletrônicos',this)">Eletrônicos</button>
-      <button class="filter-btn" onclick="filterSuppliers('Beleza',this)">Beleza</button>
-      <button class="filter-btn" onclick="filterSuppliers('Moda',this)">Moda</button>
-      <button class="filter-btn" onclick="filterSuppliers('Casa',this)">Casa</button>
-      <button class="filter-btn" onclick="filterSuppliers('Pet',this)">Pet</button>
-      <button class="filter-btn" onclick="filterSuppliers('Variedades',this)">Variedades</button>
-      <input type="text" class="search-input" placeholder="Buscar fornecedor..." oninput="searchSuppliers(this.value)">
-    </div>
-    <div class="supplier-grid" id="supplier-grid"></div>
+<!-- MEUS PRODUTOS -->
+<div class="page" id="page-products">
+  <div class="ph"><div class="ph-t">Minha Loja 📦</div><div class="ph-s" id="p-sub">0 produtos cadastrados</div></div>
+  <div class="prod-hdr">
+    <span style="font-size:13px;color:var(--mu)"></span>
+    <button class="btn-add" onclick="openModal()">+ Cadastrar Produto</button>
   </div>
-
-  <!-- RANKING -->
-  <div class="page" id="page-ranking">
-    <div class="page-header">
-      <div class="page-title">Produtos Quentes</div>
-      <div class="page-subtitle">Os itens com maior saída e margem nos principais marketplaces do Brasil</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
-      <div>
-        <div class="section-title" style="margin-bottom:4px">🛒 Mercado Livre</div>
-        <div class="section-desc">Itens top em vendas — 2025/26</div>
-        <div class="ranking-table" id="ml-ranking"></div>
-      </div>
-      <div>
-        <div class="section-title" style="margin-bottom:4px">🛍 Shopee</div>
-        <div class="section-desc">Itens top em vendas — 2025/26</div>
-        <div class="ranking-table" id="shopee-ranking"></div>
-      </div>
-    </div>
-    <div style="margin-top:28px">
-      <div class="section-title" style="margin-bottom:4px">📦 Produtos com Maior Margem</div>
-      <div class="section-desc">Ordenados por lucratividade estimada para revendedores</div>
-      <div class="ranking-table" id="margin-ranking"></div>
-    </div>
-  </div>
-
-  <!-- PRODUTOS -->
-  <div class="page" id="page-products">
-    <div class="page-header">
-      <div class="page-title">Meus Produtos</div>
-      <div class="page-subtitle">Gerencie seu portfólio de produtos para vender nos marketplaces</div>
-    </div>
-    <div class="products-header">
-      <div style="font-size:14px;color:var(--muted)"><span id="prod-total">0</span> produto(s) cadastrado(s)</div>
-      <button class="btn-add" onclick="openModal()">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-        Cadastrar Novo Produto
-      </button>
-    </div>
-    <div id="products-empty" class="empty-state">
-      <div class="empty-icon">📦</div>
-      <div class="empty-title">Nenhum produto ainda</div>
-      <div class="empty-desc">Clique em "Cadastrar Novo Produto" para adicionar seu primeiro item</div>
-    </div>
-    <div class="products-table-wrap" id="products-table-wrap" style="display:none">
-      <table class="products-table">
-        <thead>
-          <tr>
-            <th style="width:52px">Foto</th>
-            <th>Produto</th>
-            <th>Categoria</th>
-            <th>Preço</th>
-            <th>Marketplace</th>
-            <th>Status</th>
-            <th style="width:80px"></th>
-          </tr>
-        </thead>
-        <tbody id="products-tbody"></tbody>
-      </table>
-    </div>
-  </div>
+  <div id="p-empty" class="empty"><div class="ei">📦</div><div class="et">Nenhum produto ainda</div><div class="ed">Toque em "Cadastrar Produto" para começar</div></div>
+  <div class="plist" id="p-list" style="display:none"></div>
+</div>
 
 </main>
 
-<!-- MODAL CADASTRO -->
-<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+<!-- SHEET fornecedor -->
+<div class="sh-ov" id="sh-ov" onclick="closeSheet(event)">
+  <div class="sheet">
+    <div class="sh-drag"></div>
+    <button class="sh-close" onclick="closeSheetNow()">✕</button>
+    <div id="sh-content"></div>
+  </div>
+</div>
+
+<!-- MODAL produto -->
+<div class="m-ov" id="m-ov" onclick="closeMOut(event)">
   <div class="modal">
-    <div class="modal-title">Cadastrar Produto</div>
-    <div class="modal-subtitle">Preencha as informações do produto que deseja vender</div>
-
-    <div class="form-group">
-      <label class="form-label">Link do produto (Mercado Livre ou Shopee)</label>
-      <div style="display:flex;gap:8px">
-        <input type="url" class="form-input" id="prod-link" placeholder="https://produto.mercadolivre.com.br/...">
-        <button onclick="fetchFromLink()" style="white-space:nowrap;padding:10px 16px;background:var(--text);color:white;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:500">Buscar</button>
+    <div class="m-drag"></div>
+    <div class="m-t">Cadastrar Produto</div>
+    <div class="m-s">Preencha os dados do produto</div>
+    <div class="fg">
+      <label class="fl">Link do produto (ML / Shopee)</label>
+      <div class="lrow">
+        <input type="url" class="fi" id="m-link" placeholder="https://...">
+        <button class="fbtn2" onclick="doFetch()">Buscar</button>
       </div>
-      <div class="form-hint">Cole o link para preencher automaticamente (quando disponível)</div>
+      <div class="fhint">Cole o link para detectar o marketplace automaticamente</div>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">Nome do produto *</label>
-      <input type="text" class="form-input" id="prod-name" placeholder="Ex: Fone Bluetooth JBL Tune 520BT">
+    <div class="fg"><label class="fl">Nome do produto *</label><input type="text" class="fi" id="m-name" placeholder="Ex: Fone Bluetooth JBL 520BT"></div>
+    <div class="f2">
+      <div class="fg"><label class="fl">Preço de custo (R$)</label><input type="number" class="fi" id="m-cost" placeholder="0,00" step="0.01"></div>
+      <div class="fg"><label class="fl">Preço de venda (R$)</label><input type="number" class="fi" id="m-price" placeholder="0,00" step="0.01"></div>
     </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Preço de custo (R$)</label>
-        <input type="number" class="form-input" id="prod-cost" placeholder="0,00" step="0.01">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Preço de venda (R$)</label>
-        <input type="number" class="form-input" id="prod-price" placeholder="0,00" step="0.01">
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Categoria</label>
-        <select class="form-select" id="prod-cat">
+    <div class="f2">
+      <div class="fg"><label class="fl">Categoria</label>
+        <select class="fsel" id="m-cat">
           <option value="">Selecionar...</option>
-          <option>Eletrônicos</option>
-          <option>Beleza & Cosméticos</option>
-          <option>Moda & Vestuário</option>
-          <option>Casa & Decoração</option>
-          <option>Pet Shop</option>
-          <option>Suplementos</option>
-          <option>Fitness</option>
-          <option>Brinquedos</option>
-          <option>Automotivo</option>
-          <option>Outros</option>
+          <option>Eletrônicos</option><option>Beleza & Cosméticos</option><option>Moda & Vestuário</option>
+          <option>Casa & Decoração</option><option>Pet Shop</option><option>Suplementos</option>
+          <option>Fitness</option><option>Brinquedos</option><option>Automotivo</option><option>Outros</option>
         </select>
       </div>
-      <div class="form-group">
-        <label class="form-label">Marketplace</label>
-        <select class="form-select" id="prod-market">
+      <div class="fg"><label class="fl">Marketplace</label>
+        <select class="fsel" id="m-market">
           <option value="">Selecionar...</option>
-          <option>Mercado Livre</option>
-          <option>Shopee</option>
-          <option>Ambos</option>
-          <option>Amazon</option>
-          <option>Magalu</option>
+          <option>Mercado Livre</option><option>Shopee</option><option>Ambos</option><option>Amazon</option><option>Magalu</option>
         </select>
       </div>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">Descrição</label>
-      <textarea class="form-textarea" id="prod-desc" placeholder="Descreva os principais diferenciais do produto..."></textarea>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Fotos do produto</label>
-      <div class="upload-area" onclick="document.getElementById('file-input').click()">
-        <div class="upload-icon">📷</div>
-        <div class="upload-text"><strong>Clique para adicionar fotos</strong> ou arraste aqui</div>
-        <div class="upload-text" style="margin-top:4px">PNG, JPG até 10MB</div>
+    <div class="fg"><label class="fl">Descrição</label><textarea class="fta" id="m-desc" placeholder="Diferenciais, características..."></textarea></div>
+    <div class="fg">
+      <label class="fl">Fotos</label>
+      <div class="uarea" onclick="document.getElementById('f-inp').click()">
+        <div class="ui">📷</div>
+        <div class="ut"><strong>Toque para adicionar fotos</strong></div>
+        <div class="ut" style="margin-top:2px">PNG ou JPG</div>
       </div>
-      <input type="file" id="file-input" accept="image/*" multiple style="display:none" onchange="handleFiles(this)">
-      <div class="photo-preview" id="photo-preview"></div>
+      <input type="file" id="f-inp" accept="image/*" multiple style="display:none" onchange="handleF(this)">
+      <div class="pp" id="pp"></div>
     </div>
-
-    <div class="form-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-save" onclick="saveProduct()">💾 Salvar Produto</button>
+    <div class="fac">
+      <button class="btn-c" onclick="closeModal()">Cancelar</button>
+      <button class="btn-sv" onclick="saveProd()">💾 Salvar</button>
     </div>
   </div>
 </div>
 
-<!-- DETAIL PANEL -->
-<div class="detail-panel" id="detail-panel">
-  <button class="dp-close" onclick="closeDetail()">✕</button>
-  <div id="detail-content"></div>
-</div>
-
 <script>
-// ===================== DATA =====================
-const suppliers = [
-  {
-    id:1,name:'Hayamax',category:'Eletrônicos',emoji:'🔌',color:'#e8f1fb',
-    desc:'Distribuidora com +30 anos de mercado, 3.000 colaboradores e catálogo gigante.',
-    site:'hayamax.com.br',whatsapp:'(44) Consultar site',instagram:'@hayamax',
-    pedidoMin:'CNPJ obrigatório',frete:'Todo o Brasil',prazo:'Consultar',
-    margem:'30–45%',modelos:['Atacado','Pronta-entrega'],
-    produtos:['Eletrônicos','Informática','Instrumentos musicais','Games','Segurança'],
-    badges:['badge-blue|Atacado','badge-green|+30 anos','badge-amber|CNPJ necessário'],
-    saida:'Alta'
-  },
-  {
-    id:2,name:'Inova Atacadista',category:'Eletrônicos',emoji:'⚡',color:'#e8f1fb',
-    desc:'Queridinha dos sellers de marketplace. Produtos atualizados, preços bons, atende MEI.',
-    site:'inovaatacadista.com.br',whatsapp:'Consultar site',instagram:'@inovaatacadista',
-    pedidoMin:'Aceita MEI',frete:'Todo o Brasil',prazo:'3–7 dias úteis',
-    margem:'35–50%',modelos:['Atacado','Dropshipping'],
-    produtos:['Gadgets','Acessórios celular','Smartwatch','Fones','Carregadores'],
-    badges:['badge-green|Aceita MEI','badge-blue|Dropshipping','badge-green|Marketplace friendly'],
-    saida:'Muito alta'
-  },
-  {
-    id:3,name:'Koba Atacado',category:'Eletrônicos',emoji:'📱',color:'#e8f1fb',
-    desc:'Crescendo rápido entre PMEs. Boa margem, entrega rápida, linha de gadgets completa.',
-    site:'kobaatacado.com.br',whatsapp:'(11) Consultar site',instagram:'@koba.atacado',
-    pedidoMin:'R$ 300',frete:'Todo o Brasil',prazo:'2–5 dias úteis',
-    margem:'40–55%',modelos:['Atacado'],
-    produtos:['Carregadores','Fones','Smartwatches','Câmeras','Itens tech básicos'],
-    badges:['badge-green|Entrega rápida','badge-blue|Boa margem'],
-    saida:'Alta'
-  },
-  {
-    id:4,name:'Virtual Make',category:'Beleza',emoji:'💄',color:'#fdf2f8',
-    desc:'Distribuidora de cosméticos e maquiagem. Foco em público feminino e revendedores online.',
-    site:'virtualmake.com.br',whatsapp:'Consultar site',instagram:'@virtualmake',
-    pedidoMin:'R$ 150',frete:'Todo o Brasil',prazo:'5–10 dias',
-    margem:'50–70%',modelos:['Atacado','Dropshipping'],
-    produtos:['Batons','Sombras','Blushes','Bases','Pincéis','Skincare'],
-    badges:['badge-purple|Cosméticos','badge-green|Alta margem','badge-blue|Dropshipping'],
-    saida:'Muito alta'
-  },
-  {
-    id:5,name:'Atacadão da Beleza (25 de Março)',category:'Beleza',emoji:'✨',color:'#fdf2f8',
-    desc:'Polo de fornecedores de cosméticos, perfumaria e itens para salão. Preço de fábrica.',
-    site:'25demarconoatacado.com',whatsapp:'Vários sellers',instagram:'@atacadaodabeleza',
-    pedidoMin:'Variável por seller',frete:'Todo o Brasil',prazo:'3–8 dias',
-    margem:'45–65%',modelos:['Atacado','Marketplace B2B'],
-    produtos:['Perfumaria','Cuidados pessoais','Salão de beleza','Esmaltes','Cremes'],
-    badges:['badge-purple|Polo SP','badge-green|Preço fábrica','badge-amber|Múltiplos sellers'],
-    saida:'Muito alta'
-  },
-  {
-    id:6,name:'Kaisan Atacado',category:'Moda',emoji:'👗',color:'#eafaf1',
-    desc:'Especializada em moda fitness e lingerie. Variedade de tamanhos, qualidade e preço.',
-    site:'kaisanatacado.com.br',whatsapp:'Consultar site',instagram:'@kaisan.atacado',
-    pedidoMin:'6 peças por modelo',frete:'Todo o Brasil',prazo:'5–10 dias',
-    margem:'50–65%',modelos:['Atacado'],
-    produtos:['Fitness','Lingerie','Legging','Top','Moda íntima'],
-    badges:['badge-green|Fitness','badge-purple|Moda íntima','badge-amber|Plus size'],
-    saida:'Alta'
-  },
-  {
-    id:7,name:'Moda Online (Marketplace)',category:'Moda',emoji:'🛍',color:'#eafaf1',
-    desc:'Plataforma que conecta confecções e lojistas. Preço de fábrica com pagamento seguro.',
-    site:'modaonline.com.br',whatsapp:'Via plataforma',instagram:'@modaonline',
-    pedidoMin:'CPF ou CNPJ',frete:'Todo o Brasil',prazo:'Variável por fabricante',
-    margem:'45–60%',modelos:['Marketplace atacado','Seguro comprador'],
-    produtos:['Feminino','Masculino','Infantil','Fitness','Praia','Plus size'],
-    badges:['badge-green|Preço fábrica','badge-blue|Pagamento seguro','badge-green|Aceita CPF'],
-    saida:'Muito alta'
-  },
-  {
-    id:8,name:'Imporium do Brás',category:'Moda',emoji:'👕',color:'#eafaf1',
-    desc:'No polo do Brás. Roupas femininas, masculinas e infantis. Aceita pedido por WhatsApp.',
-    site:'imporiumdobras.com.br',whatsapp:'(11) Consultar site',instagram:'@imporium.dobras',
-    pedidoMin:'Grade mínima por peça',frete:'Todo o Brasil',prazo:'3–7 dias',
-    margem:'50–70%',modelos:['Atacado','WhatsApp'],
-    produtos:['Feminino','Masculino','Infantil','Básicos','Fast fashion'],
-    badges:['badge-green|Polo Brás','badge-blue|WhatsApp','badge-amber|Pronta-entrega'],
-    saida:'Alta'
-  },
-  {
-    id:9,name:'Petmais',category:'Pet',emoji:'🐾',color:'#fef9e7',
-    desc:'Mais de 20 anos no mercado pet. Tapetes higiênicos, petiscos, higiene animal.',
-    site:'petmais.com.br',whatsapp:'Consultar site',instagram:'@petmais',
-    pedidoMin:'CNPJ',frete:'Todo o Brasil',prazo:'5–8 dias',
-    margem:'35–55%',modelos:['Atacado'],
-    produtos:['Tapetes higiênicos','Petiscos','Higiene','Coleiras','Acessórios'],
-    badges:['badge-amber|Pet','badge-green|+20 anos','badge-green|Alta fidelização'],
-    saida:'Alta'
-  },
-  {
-    id:10,name:'Yakao Fornecedor',category:'Variedades',emoji:'🏪',color:'#f4f4f0',
-    desc:'Maior atacadista do Norte/Centro-Oeste. Amplo catálogo, desde informática a cama/mesa.',
-    site:'yakao.com.br',whatsapp:'(65) Consultar site',instagram:'@yakao.atacado',
-    pedidoMin:'CNPJ preferencial',frete:'Todo o Brasil',prazo:'5–12 dias',
-    margem:'30–45%',modelos:['Atacado'],
-    produtos:['Informática','Brinquedos','Telefonia','Ar-condicionado','Cama e banho'],
-    badges:['badge-green|Norte/CO','badge-blue|Multi-nicho','badge-amber|Amplo catálogo'],
-    saida:'Alta'
-  },
-  {
-    id:11,name:'Golden Distribuidora',category:'Eletrônicos',emoji:'💡',color:'#e8f1fb',
-    desc:'Mais de 30 anos e 8 mil clientes. Especialista em informática em São Paulo (SP).',
-    site:'goldendistribuidora.com.br',whatsapp:'(11) Consultar site',instagram:'@golden.distribuidora',
-    pedidoMin:'Consultar',frete:'São Paulo + envio nacional',prazo:'2–5 dias',
-    margem:'30–45%',modelos:['Atacado'],
-    produtos:['Informática','Periféricos','Cabos','Redes','Hardware'],
-    badges:['badge-blue|Informática','badge-green|+30 anos','badge-green|8k+ clientes'],
-    saida:'Alta'
-  },
-  {
-    id:12,name:'SND Distribuidora',category:'Eletrônicos',emoji:'🖥',color:'#e8f1fb',
-    desc:'Uma das maiores de TI do Brasil. Tablets, notebooks, automação. Mais profissional.',
-    site:'snd.com.br',whatsapp:'0800 consultar',instagram:'@snd.distribuidora',
-    pedidoMin:'CNPJ ativo',frete:'Todo o Brasil',prazo:'3–7 dias',
-    margem:'25–40%',modelos:['Atacado','B2B'],
-    produtos:['Tablets','Notebooks','Automação','TI corporativo','Periféricos'],
-    badges:['badge-blue|TI premium','badge-amber|CNPJ obrigatório'],
-    saida:'Alta'
-  },
-  {
-    id:13,name:'Oderço Distribuidora',category:'Eletrônicos',emoji:'📡',color:'#e8f1fb',
-    desc:'Focada em revendedores. Catálogo amplo de tecnologia e eletrônicos com boas condições.',
-    site:'oderco.com.br',whatsapp:'Consultar site',instagram:'@oderco',
-    pedidoMin:'CNPJ',frete:'Todo o Brasil',prazo:'4–8 dias',
-    margem:'30–45%',modelos:['Atacado'],
-    produtos:['Eletrônicos','Tecnologia','Acessórios','Smartphones','TV e áudio'],
-    badges:['badge-blue|Revenda','badge-green|Boa margem'],
-    saida:'Alta'
-  },
-  {
-    id:14,name:'Linda Rosa Atacado',category:'Moda',emoji:'🌹',color:'#eafaf1',
-    desc:'Moda feminina completa no atacado. T-shirts, vestidos, conjuntos, variedade alta.',
-    site:'lindarosaatacado.com.br',whatsapp:'Consultar site',instagram:'@lindarosa.atacado',
-    pedidoMin:'Grade por modelo',frete:'Todo o Brasil',prazo:'5–10 dias',
-    margem:'50–65%',modelos:['Atacado'],
-    produtos:['T-shirts','Blusas','Vestidos','Conjuntos','Moda feminina'],
-    badges:['badge-green|Feminino','badge-green|Alta margem','badge-blue|Variedade'],
-    saida:'Alta'
-  },
-  {
-    id:15,name:'Atacado Fácil',category:'Variedades',emoji:'🔄',color:'#f4f4f0',
-    desc:'Marketplace atacadista online. Fabricantes e importadores diretos em um só lugar.',
-    site:'atacadofacil.com',whatsapp:'Via plataforma',instagram:'@atacadofacil',
-    pedidoMin:'CPF ou CNPJ',frete:'Todo o Brasil',prazo:'Variável',
-    margem:'35–60%',modelos:['Marketplace','App'],
-    produtos:['Multi-nicho','Importados','Nacionais','Variedades'],
-    badges:['badge-green|App disponível','badge-blue|Marketplace','badge-green|Aceita CPF'],
-    saida:'Alta'
-  },
-  {
-    id:16,name:'Juruaia Moda Íntima',category:'Moda',emoji:'👙',color:'#eafaf1',
-    desc:'Polo referência em confecções de moda íntima. Compra direto da fábrica. Já foi destaque no PEGN.',
-    site:'juruaia.com.br',whatsapp:'(35) Consultar site',instagram:'@juruaiamoda',
-    pedidoMin:'Grade mínima',frete:'Todo o Brasil',prazo:'5–10 dias',
-    margem:'55–70%',modelos:['Fábrica direta'],
-    produtos:['Moda íntima','Lingerie','Calcinha','Sutiã','Conjuntos'],
-    badges:['badge-purple|Direto fábrica','badge-green|Máxima margem'],
-    saida:'Muito alta'
-  },
-  {
-    id:17,name:'Mais Eletrônicos',category:'Eletrônicos',emoji:'📲',color:'#e8f1fb',
-    desc:'Smartphones, acessórios e gadgets de marcas conhecidas. Boas margens para revendedores.',
-    site:'maiseletronicos.com.br',whatsapp:'Consultar site',instagram:'@maiseletronicos',
-    pedidoMin:'Consultar',frete:'Todo o Brasil',prazo:'4–8 dias',
-    margem:'30–50%',modelos:['Atacado'],
-    produtos:['Smartphones','Capas','Acessórios','Gadgets','Fones'],
-    badges:['badge-blue|Smartphones','badge-green|Boa margem'],
-    saida:'Alta'
-  },
-  {
-    id:18,name:'Mirão Distribuidora',category:'Eletrônicos',emoji:'🎵',color:'#e8f1fb',
-    desc:'Informática, áudio e vídeo. Oferece treinamento e suporte técnico para lojistas.',
-    site:'mirao.com.br',whatsapp:'Consultar site',instagram:'@mirao.distribuidora',
-    pedidoMin:'CNPJ',frete:'Todo o Brasil',prazo:'4–7 dias',
-    margem:'30–45%',modelos:['Atacado','Suporte técnico'],
-    produtos:['Informática','Áudio','Vídeo','Home theater','Redes'],
-    badges:['badge-blue|Áudio/Vídeo','badge-amber|Suporte técnico'],
-    saida:'Alta'
-  }
+const S=[
+  {id:1,name:'Hayamax',cat:'Eletrônicos',em:'🔌',bg:'#e8f1fb',desc:'Distribuidora com +30 anos, 3.000 colaboradores e catálogo gigante de eletrônicos.',site:'hayamax.com.br',wa:'(44) Consultar site',ig:'@hayamax',min:'CNPJ obrigatório',frete:'Todo o Brasil',prazo:'Consultar',mg:'30–45%',mods:['Atacado','Pronta-entrega'],ps:['Eletrônicos','Informática','Games','Segurança'],bs:['bb|+30 anos','ba|CNPJ'],saida:'Alta'},
+  {id:2,name:'Inova Atacadista',cat:'Eletrônicos',em:'⚡',bg:'#e8f1fb',desc:'Queridinha dos sellers de marketplace. Aceita MEI, dropshipping e pronta entrega.',site:'inovaatacadista.com.br',wa:'Consultar site',ig:'@inovaatacadista',min:'Aceita MEI',frete:'Todo o Brasil',prazo:'3–7 dias úteis',mg:'35–50%',mods:['Atacado','Dropshipping'],ps:['Gadgets','Acessórios celular','Smartwatch','Fones'],bs:['bg|Aceita MEI','bb|Dropshipping','bg|ML friendly'],saida:'Muito alta'},
+  {id:3,name:'Koba Atacado',cat:'Eletrônicos',em:'📱',bg:'#e8f1fb',desc:'Crescendo rápido entre PMEs. Boa margem, entrega rápida, linha tech completa.',site:'kobaatacado.com.br',wa:'(11) Consultar site',ig:'@koba.atacado',min:'R$ 300',frete:'Todo o Brasil',prazo:'2–5 dias',mg:'40–55%',mods:['Atacado'],ps:['Carregadores','Fones','Smartwatches','Câmeras'],bs:['bg|Entrega rápida','bb|Boa margem'],saida:'Alta'},
+  {id:4,name:'Virtual Make',cat:'Beleza',em:'💄',bg:'#fde8f2',desc:'Distribuidora de cosméticos e maquiagem. Alta margem, aceita dropshipping.',site:'virtualmake.com.br',wa:'Consultar site',ig:'@virtualmake',min:'R$ 150',frete:'Todo o Brasil',prazo:'5–10 dias',mg:'50–70%',mods:['Atacado','Dropshipping'],ps:['Batons','Sombras','Blushes','Bases','Skincare'],bs:['bp|Cosméticos','bg|Alta margem','bb|Dropshipping'],saida:'Muito alta'},
+  {id:5,name:'Atacadão da Beleza',cat:'Beleza',em:'✨',bg:'#fde8f2',desc:'Polo de cosméticos no 25 de Março SP. Perfumaria e salão de beleza, preço de fábrica.',site:'25demarconoatacado.com',wa:'Vários sellers',ig:'@atacadaodabeleza',min:'Variável por seller',frete:'Todo o Brasil',prazo:'3–8 dias',mg:'45–65%',mods:['Atacado','B2B'],ps:['Perfumaria','Cuidados pessoais','Esmaltes','Cremes'],bs:['bp|Polo SP','bg|Preço fábrica'],saida:'Muito alta'},
+  {id:6,name:'Kaisan Atacado',cat:'Moda',em:'👗',bg:'#eafaf1',desc:'Especializada em moda fitness e lingerie. Variedade de tamanhos e ótimos preços.',site:'kaisanatacado.com.br',wa:'Consultar site',ig:'@kaisan.atacado',min:'6 peças/modelo',frete:'Todo o Brasil',prazo:'5–10 dias',mg:'50–65%',mods:['Atacado'],ps:['Fitness','Lingerie','Legging','Top'],bs:['bg|Fitness','bp|Lingerie','ba|Plus size'],saida:'Alta'},
+  {id:7,name:'Moda Online',cat:'Moda',em:'🛍',bg:'#eafaf1',desc:'Plataforma que conecta confecções e lojistas. Preço de fábrica, pagamento seguro.',site:'modaonline.com.br',wa:'Via plataforma',ig:'@modaonline',min:'CPF ou CNPJ',frete:'Todo o Brasil',prazo:'Variável',mg:'45–60%',mods:['Marketplace atacado'],ps:['Feminino','Masculino','Infantil','Fitness','Plus size'],bs:['bg|Preço fábrica','bb|Pag. seguro','bg|Aceita CPF'],saida:'Muito alta'},
+  {id:8,name:'Imporium do Brás',cat:'Moda',em:'👕',bg:'#eafaf1',desc:'No polo do Brás SP. Roupas femininas, masculinas e infantis. Pedido por WhatsApp.',site:'imporiumdobras.com.br',wa:'(11) Consultar site',ig:'@imporium.dobras',min:'Grade mínima',frete:'Todo o Brasil',prazo:'3–7 dias',mg:'50–70%',mods:['Atacado','WhatsApp'],ps:['Feminino','Masculino','Infantil','Fast fashion'],bs:['bg|Polo Brás','bb|WhatsApp','ba|Pronta-entrega'],saida:'Alta'},
+  {id:9,name:'Petmais',cat:'Pet',em:'🐾',bg:'#fef8e6',desc:'Mais de 20 anos no mercado pet. Tapetes higiênicos, petiscos, higiene animal.',site:'petmais.com.br',wa:'Consultar site',ig:'@petmais',min:'CNPJ',frete:'Todo o Brasil',prazo:'5–8 dias',mg:'35–55%',mods:['Atacado'],ps:['Tapetes higiênicos','Petiscos','Higiene','Coleiras'],bs:['ba|Pet','bg|+20 anos'],saida:'Alta'},
+  {id:10,name:'Yakao Fornecedor',cat:'Variedades',em:'🏪',bg:'#f4f4f0',desc:'Maior atacadista do Norte/Centro-Oeste. Catálogo amplo: informática, cama e banho.',site:'yakao.com.br',wa:'(65) Consultar site',ig:'@yakao.atacado',min:'CNPJ preferencial',frete:'Todo o Brasil',prazo:'5–12 dias',mg:'30–45%',mods:['Atacado'],ps:['Informática','Brinquedos','Telefonia','Cama e banho'],bs:['bg|Norte/CO','bb|Multi-nicho'],saida:'Alta'},
+  {id:11,name:'Golden Distribuidora',cat:'Eletrônicos',em:'💡',bg:'#e8f1fb',desc:'30+ anos e 8 mil clientes. Especialista em informática em São Paulo.',site:'goldendistribuidora.com.br',wa:'(11) Consultar site',ig:'@golden.distribuidora',min:'Consultar',frete:'SP + nacional',prazo:'2–5 dias',mg:'30–45%',mods:['Atacado'],ps:['Informática','Periféricos','Cabos','Redes'],bs:['bb|Informática','bg|+30 anos'],saida:'Alta'},
+  {id:12,name:'SND Distribuidora',cat:'Eletrônicos',em:'🖥',bg:'#e8f1fb',desc:'Uma das maiores distribuidoras de TI do Brasil. Tablets, notebooks, automação.',site:'snd.com.br',wa:'0800 consultar',ig:'@snd.distribuidora',min:'CNPJ ativo',frete:'Todo o Brasil',prazo:'3–7 dias',mg:'25–40%',mods:['Atacado','B2B'],ps:['Tablets','Notebooks','Automação','TI corporativo'],bs:['bb|TI premium','ba|CNPJ'],saida:'Alta'},
+  {id:13,name:'Oderço Distribuidora',cat:'Eletrônicos',em:'📡',bg:'#e8f1fb',desc:'Focada em revendedores. Catálogo amplo de tecnologia com boas condições.',site:'oderco.com.br',wa:'Consultar site',ig:'@oderco',min:'CNPJ',frete:'Todo o Brasil',prazo:'4–8 dias',mg:'30–45%',mods:['Atacado'],ps:['Eletrônicos','Smartphones','TV e áudio'],bs:['bb|Revenda','bg|Boa margem'],saida:'Alta'},
+  {id:14,name:'Linda Rosa Atacado',cat:'Moda',em:'🌹',bg:'#eafaf1',desc:'Moda feminina completa no atacado. T-shirts, vestidos, conjuntos, alta variedade.',site:'lindarosaatacado.com.br',wa:'Consultar site',ig:'@lindarosa.atacado',min:'Grade por modelo',frete:'Todo o Brasil',prazo:'5–10 dias',mg:'50–65%',mods:['Atacado'],ps:['T-shirts','Blusas','Vestidos','Conjuntos'],bs:['bg|Feminino','bg|Alta margem'],saida:'Alta'},
+  {id:15,name:'Atacado Fácil',cat:'Variedades',em:'🔄',bg:'#f4f4f0',desc:'Marketplace atacadista online. Fabricantes e importadores diretos em um só app.',site:'atacadofacil.com',wa:'Via plataforma',ig:'@atacadofacil',min:'CPF ou CNPJ',frete:'Todo o Brasil',prazo:'Variável',mg:'35–60%',mods:['Marketplace','App'],ps:['Multi-nicho','Importados','Variedades'],bs:['bg|App disponível','bb|Marketplace','bg|Aceita CPF'],saida:'Alta'},
+  {id:16,name:'Juruaia Moda Íntima',cat:'Moda',em:'👙',bg:'#eafaf1',desc:'Polo referência em moda íntima. Compra direto da fábrica, máxima margem.',site:'juruaia.com.br',wa:'(35) Consultar site',ig:'@juruaiamoda',min:'Grade mínima',frete:'Todo o Brasil',prazo:'5–10 dias',mg:'55–70%',mods:['Fábrica direta'],ps:['Lingerie','Calcinha','Sutiã','Conjuntos'],bs:['bp|Direto fábrica','bg|Máxima margem'],saida:'Muito alta'},
+  {id:17,name:'Mais Eletrônicos',cat:'Eletrônicos',em:'📲',bg:'#e8f1fb',desc:'Smartphones, acessórios e gadgets de marcas conhecidas. Boas margens para revenda.',site:'maiseletronicos.com.br',wa:'Consultar site',ig:'@maiseletronicos',min:'Consultar',frete:'Todo o Brasil',prazo:'4–8 dias',mg:'30–50%',mods:['Atacado'],ps:['Smartphones','Capas','Gadgets','Fones'],bs:['bb|Smartphones','bg|Boa margem'],saida:'Alta'},
+  {id:18,name:'Mirão Distribuidora',cat:'Eletrônicos',em:'🎵',bg:'#e8f1fb',desc:'Informática, áudio e vídeo. Suporte técnico para lojistas parceiros.',site:'mirao.com.br',wa:'Consultar site',ig:'@mirao.distribuidora',min:'CNPJ',frete:'Todo o Brasil',prazo:'4–7 dias',mg:'30–45%',mods:['Atacado','Suporte técnico'],ps:['Informática','Áudio','Vídeo','Redes'],bs:['bb|Áudio/Vídeo','ba|Suporte técnico'],saida:'Alta'},
+];
+const MLP=[
+  {r:1,n:'Acessórios para celular',c:'bb|Eletrônicos',d:'Capas, películas, carregadores'},
+  {r:2,n:'Fones Bluetooth',c:'bb|Eletrônicos',d:'JBL, Samsung, genéricos premium'},
+  {r:3,n:'Roupas fitness',c:'bg|Moda',d:'Legging, tops, shorts esportivos'},
+  {r:4,n:'Cosméticos & skincare',c:'bpk|Beleza',d:'Sérum, hidratante, maquiagem'},
+  {r:5,n:'Smartwatches',c:'bb|Eletrônicos',d:'Relógio inteligente entry-level'},
+  {r:6,n:'Eletrodomésticos compactos',c:'bg|Casa',d:'Liquidificador, aspirador vertical'},
+  {r:7,n:'Suplementos alimentares',c:'ba|Saúde',d:'Whey, colágeno, vitaminas'},
+  {r:8,n:'Itens pet shop',c:'ba|Pet',d:'Petiscos, higiene, brinquedos'},
+];
+const SPP=[
+  {r:1,n:'Produtos de skincare',c:'bpk|Beleza',d:'Esponjas, sérum, ferramentas faciais'},
+  {r:2,n:'Touca de cetim',c:'bpk|Beleza',d:'Cuidados capilares anti-frizz'},
+  {r:3,n:'Organizadores domésticos',c:'bg|Casa',d:'Caixas, divisórias, prateleiras'},
+  {r:4,n:'Roupas básicas',c:'bg|Moda',d:'Camisetas, calças, básicos diários'},
+  {r:5,n:'Gadgets e acessórios',c:'bb|Eletrônicos',d:'Fones, carregadores, cabos USB-C'},
+  {r:6,n:'Fitness / elásticos',c:'bg|Fitness',d:'Faixas, pesos, treino em casa'},
+  {r:7,n:'Luminária LED / deco',c:'bg|Casa',d:'Fita LED, adesivos decorativos'},
+  {r:8,n:'Maquiagem low-cost',c:'bpk|Beleza',d:'Batons, sombras, blushes acessíveis'},
+];
+const MGP=[
+  {r:1,n:'Moda íntima / lingerie',c:'Moda',m:'55–70%',s:95},
+  {r:2,n:'Cosméticos e maquiagem',c:'Beleza',m:'50–70%',s:90},
+  {r:3,n:'Roupas fitness',c:'Moda',m:'50–65%',s:85},
+  {r:4,n:'Touca de cetim / acessórios',c:'Beleza',m:'55–68%',s:82},
+  {r:5,n:'Gadgets e acessórios tech',c:'Eletrônicos',m:'40–55%',s:75},
+  {r:6,n:'Casa & organização',c:'Casa',m:'45–60%',s:70},
+  {r:7,n:'Pet shop básico',c:'Pet',m:'35–55%',s:65},
+  {r:8,n:'Suplementos',c:'Saúde',m:'40–50%',s:60},
 ];
 
-const mlProducts = [
-  {rank:1,name:'Acessórios para celular',cat:'Eletrônicos',note:'Capas, películas, carregadores'},
-  {rank:2,name:'Fones Bluetooth',cat:'Eletrônicos',note:'JBL, Samsung, genéricos'},
-  {rank:3,name:'Roupas fitness',cat:'Moda',note:'Legging, tops, shorts'},
-  {rank:4,name:'Cosméticos & skincare',cat:'Beleza',note:'Sérum, hidratante, maquiagem'},
-  {rank:5,name:'Smartwatches',cat:'Eletrônicos',note:'Relógio inteligente'},
-  {rank:6,name:'Eletrodomésticos compactos',cat:'Casa',note:'Liquidificador, aspirador vertical'},
-  {rank:7,name:'Suplementos alimentares',cat:'Saúde',note:'Whey, colágeno, vitaminas'},
-  {rank:8,name:'Itens pet shop',cat:'Pet',note:'Petiscos, higiene, brinquedos'},
-];
+let prods=JSON.parse(localStorage.getItem('js2_prods')||'[]');
+let af='todos',sq='';
 
-const shopeeProducts = [
-  {rank:1,name:'Produtos de skincare',cat:'Beleza',note:'Esponjas, sérum, ferramentas'},
-  {rank:2,name:'Touca de cetim',cat:'Beleza/Casa',note:'Cuidados capilares anti-frizz'},
-  {rank:3,name:'Organiz. domésticos',cat:'Casa',note:'Caixas, divisórias, prateleiras'},
-  {rank:4,name:'Roupas básicas',cat:'Moda',note:'Camisetas, calças, básicos'},
-  {rank:5,name:'Gadgets e acessórios',cat:'Eletrônicos',note:'Fones, carregadores, cabos'},
-  {rank:6,name:'Fitness / faixas',cat:'Fitness',note:'Elásticos, pesos, treino em casa'},
-  {rank:7,name:'Luminária / decoração',cat:'Casa',note:'LED, adesivo de parede'},
-  {rank:8,name:'Maquiagem low-cost',cat:'Beleza',note:'Batons, sombras, blushes'},
-];
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  // desktop nav
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');});
+  // mobile nav
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('active'));
+  const mbn=document.getElementById('bn-'+id);
+  if(mbn)mbn.classList.add('active');
+  closeSheetNow();
+  window.scrollTo(0,0);
+}
 
-const marginProducts = [
-  {rank:1,name:'Moda íntima / lingerie',cat:'Moda',margin:'55–70%',score:95},
-  {rank:2,name:'Cosméticos e maquiagem',cat:'Beleza',margin:'50–70%',score:90},
-  {rank:3,name:'Roupas fitness',cat:'Moda',margin:'50–65%',score:85},
-  {rank:4,name:'Touca de cetim / acessórios',cat:'Beleza',margin:'55–68%',score:82},
-  {rank:5,name:'Gadgets e acessórios tech',cat:'Eletrônicos',margin:'40–55%',score:75},
-  {rank:6,name:'Casa & organização',cat:'Casa',margin:'45–60%',score:70},
-  {rank:7,name:'Pet shop básico',cat:'Pet',margin:'35–55%',score:65},
-  {rank:8,name:'Suplementos',cat:'Saúde',margin:'40–50%',score:60},
-];
-
-// ===================== STATE =====================
-let products = JSON.parse(localStorage.getItem('jsecom_products')||'[]');
-let activeFilter = 'todos';
-let searchQuery = '';
-
-// ===================== RENDER =====================
-function renderSuppliers(){
-  const grid = document.getElementById('supplier-grid');
-  let filtered = suppliers;
-  if(activeFilter !== 'todos') filtered = filtered.filter(s => s.category.includes(activeFilter));
-  if(searchQuery) filtered = filtered.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.category.toLowerCase().includes(searchQuery.toLowerCase()));
-  
-  if(filtered.length === 0){
-    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-title">Nenhum fornecedor encontrado</div><div class="empty-desc">Tente outro filtro ou termo de busca</div></div>';
-    return;
-  }
-
-  grid.innerHTML = filtered.map(s => {
-    const badges = s.badges.map(b => {
-      const [cls,txt] = b.split('|');
-      return `<span class="badge ${cls}">${txt}</span>`;
-    }).join('');
-    return `
-    <div class="supplier-card" onclick="openDetail(${s.id})">
-      <div class="sc-header">
-        <div class="sc-avatar" style="background:${s.color};color:#1a1a1a">${s.emoji}</div>
-        <div class="sc-info">
-          <div class="sc-name">${s.name}</div>
-          <div class="sc-category">${s.category} · <span style="color:${s.saida==='Muito alta'?'#1d8348':'#555'}">${s.saida === 'Muito alta' ? '⭐ Saída muito alta' : '↑ Saída alta'}</span></div>
-        </div>
-      </div>
-      <div class="sc-badges">${badges}</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5">${s.desc}</div>
-      <div class="sc-divider"></div>
-      <div class="sc-row"><span class="sc-row-label">Site</span><a href="https://${s.site}" target="_blank" onclick="event.stopPropagation()">${s.site}</a></div>
-      <div class="sc-row"><span class="sc-row-label">Margem est.</span><span class="sc-row-val" style="color:var(--green)">${s.margem}</span></div>
-      <div class="sc-row"><span class="sc-row-label">Pedido mín.</span><span class="sc-row-val">${s.pedidoMin}</span></div>
-      <div class="sc-row"><span class="sc-row-label">Modelos</span><span class="sc-row-val">${s.modelos.join(', ')}</span></div>
+function renderS(){
+  const g=document.getElementById('sg');
+  let list=S;
+  if(af!=='todos')list=list.filter(s=>s.cat.includes(af));
+  if(sq)list=list.filter(s=>s.name.toLowerCase().includes(sq)||s.cat.toLowerCase().includes(sq));
+  if(!list.length){g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei">🔍</div><div class="et">Nenhum resultado</div></div>';return;}
+  g.innerHTML=list.map(s=>{
+    const bs=s.bs.map(b=>{const[c,t]=b.split('|');return`<span class="badge ${c}">${t}</span>`;}).join('');
+    return`<div class="scard" onclick="openSheet(${s.id})">
+      <div class="sch"><div class="sav" style="background:${s.bg}">${s.em}</div>
+      <div class="si"><div class="si-n">${s.name}</div><div class="si-c">${s.cat} · ${s.saida==='Muito alta'?'⭐ Muito alta':'↑ Alta'}</div></div></div>
+      <div class="sbadges">${bs}</div>
+      <div class="sdesc">${s.desc}</div>
+      <div class="sdiv"></div>
+      <div class="srow"><span class="srl">Site</span><span class="srv"><a href="https://${s.site}" target="_blank" onclick="event.stopPropagation()">${s.site}</a></span></div>
+      <div class="srow"><span class="srl">Margem est.</span><span class="srv" style="color:var(--green);font-weight:700">${s.mg}</span></div>
+      <div class="srow"><span class="srl">Pedido mín.</span><span class="srv">${s.min}</span></div>
     </div>`;
   }).join('');
 }
+function filterS(cat,el){af=cat;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderS();}
+function searchS(v){sq=v.toLowerCase();renderS();}
 
-function renderRankings(){
-  const mlEl = document.getElementById('ml-ranking');
-  const shopeeEl = document.getElementById('shopee-ranking');
-  const marginEl = document.getElementById('margin-ranking');
-
-  mlEl.innerHTML = mlProducts.map(p => `
-    <div class="ranking-row">
-      <div class="rank-num rank-${p.rank<=3?p.rank:4}">${p.rank}</div>
-      <div class="rank-info"><div class="rank-name">${p.name}</div><div class="rank-cat">${p.note}</div></div>
-      <span class="badge badge-blue" style="font-size:11px">${p.cat}</span>
-    </div>`).join('');
-
-  shopeeEl.innerHTML = shopeeProducts.map(p => `
-    <div class="ranking-row">
-      <div class="rank-num rank-${p.rank<=3?p.rank:4}">${p.rank}</div>
-      <div class="rank-info"><div class="rank-name">${p.name}</div><div class="rank-cat">${p.note}</div></div>
-      <span class="badge badge-purple" style="font-size:11px">${p.cat}</span>
-    </div>`).join('');
-
-  marginEl.innerHTML = marginProducts.map(p => `
-    <div class="ranking-row">
-      <div class="rank-num rank-${p.rank<=3?p.rank:4}">${p.rank}</div>
-      <div class="rank-info"><div class="rank-name">${p.name}</div><div class="rank-cat">${p.cat}</div></div>
-      <div class="rank-margin">${p.margin}</div>
-      <div class="rank-bar-wrap"><div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${p.score}%"></div></div></div>
-    </div>`).join('');
+function openSheet(id){
+  const s=S.find(x=>x.id===id);if(!s)return;
+  const tags=s.ps.map(p=>`<span class="dp-tag">${p}</span>`).join('');
+  const bs=s.bs.map(b=>{const[c,t]=b.split('|');return`<span class="badge ${c}">${t}</span>`;}).join(' ');
+  document.getElementById('sh-content').innerHTML=`
+    <div class="dp-av" style="background:${s.bg}">${s.em}</div>
+    <div class="dp-n">${s.name}</div>
+    <div class="dp-c">${s.cat} · ${s.saida==='Muito alta'?'⭐ Saída muito alta':'↑ Saída alta'}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px">${bs}</div>
+    <p style="font-size:14px;color:var(--mu);line-height:1.6">${s.desc}</p>
+    <div class="dp-sec"><div class="dp-st">Contato & Acesso</div>
+      <div class="dp-row"><span class="dp-rl">Site</span><span class="dp-rv"><a href="https://${s.site}" target="_blank">${s.site} ↗</a></span></div>
+      <div class="dp-row"><span class="dp-rl">WhatsApp</span><span class="dp-rv">${s.wa}</span></div>
+      <div class="dp-row"><span class="dp-rl">Instagram</span><span class="dp-rv">${s.ig}</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-st">Condições Comerciais</div>
+      <div class="dp-row"><span class="dp-rl">Pedido mínimo</span><span class="dp-rv">${s.min}</span></div>
+      <div class="dp-row"><span class="dp-rl">Frete</span><span class="dp-rv">${s.frete}</span></div>
+      <div class="dp-row"><span class="dp-rl">Prazo</span><span class="dp-rv">${s.prazo}</span></div>
+      <div class="dp-row"><span class="dp-rl">Margem</span><span class="dp-rv" style="color:var(--green);font-weight:700">${s.mg}</span></div>
+      <div class="dp-row"><span class="dp-rl">Modelos</span><span class="dp-rv">${s.mods.join(' · ')}</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-st">Produtos disponíveis</div><div class="dp-tags">${tags}</div></div>
+    <a href="https://${s.site}" target="_blank" class="dp-cta">Acessar site do fornecedor ↗</a>`;
+  document.getElementById('sh-ov').classList.add('open');
+  document.body.style.overflow='hidden';
 }
+function closeSheet(e){if(e.target===document.getElementById('sh-ov'))closeSheetNow();}
+function closeSheetNow(){document.getElementById('sh-ov').classList.remove('open');document.body.style.overflow='';}
 
-function renderProducts(){
-  const empty = document.getElementById('products-empty');
-  const wrap = document.getElementById('products-table-wrap');
-  const tbody = document.getElementById('products-tbody');
-  const count = document.getElementById('prod-count');
-  const total = document.getElementById('prod-total');
-  const dash = document.getElementById('dash-prod-count');
-
-  count.textContent = products.length;
-  total.textContent = products.length;
-  if(dash) dash.textContent = products.length;
-
-  if(products.length === 0){
-    empty.style.display = 'block';
-    wrap.style.display = 'none';
-    return;
+function rRow(p,margin){
+  const[c,t]=p.c.split('|');
+  const rc=p.r===1?'rn1':p.r===2?'rn2':p.r===3?'rn3':'';
+  if(margin){
+    return`<div class="rr"><div class="rn ${rc}">${p.r}</div><div class="ri"><div class="ri-n">${p.n}</div><div class="ri-c">${p.c}</div></div><div class="rm">${p.m}</div><div class="bw"><div class="bb-bg"><div class="bb-f" style="width:${p.s}%"></div></div></div></div>`;
   }
-  empty.style.display = 'none';
-  wrap.style.display = 'block';
-
-  tbody.innerHTML = products.map((p,i) => `
-    <tr>
-      <td>${p.image ? `<img src="${p.image}" class="prod-img">` : `<div class="prod-img-placeholder">${p.cat_emoji||'📦'}</div>`}</td>
-      <td>
-        <div class="prod-name">${p.name}</div>
-        ${p.link ? `<a href="${p.link}" target="_blank" class="prod-link">Ver no marketplace ↗</a>` : ''}
-      </td>
-      <td><span style="font-size:13px;color:var(--muted)">${p.category||'—'}</span></td>
-      <td>
-        <div style="font-size:13px;font-weight:600">${p.price ? 'R$ '+parseFloat(p.price).toFixed(2) : '—'}</div>
-        ${p.cost ? `<div style="font-size:11px;color:var(--muted)">Custo: R$ ${parseFloat(p.cost).toFixed(2)}</div>` : ''}
-      </td>
-      <td><span class="badge badge-blue" style="font-size:11px">${p.marketplace||'—'}</span></td>
-      <td><span class="status-pill ${p.status==='active'?'status-active':'status-draft'}">${p.status==='active'?'● Ativo':'○ Rascunho'}</span></td>
-      <td>
-        <button class="action-btn" onclick="deleteProduct(${i})" title="Remover">🗑</button>
-        <button class="action-btn" onclick="toggleStatus(${i})" title="Alternar status">✓</button>
-      </td>
-    </tr>`).join('');
+  return`<div class="rr"><div class="rn ${rc}">${p.r}</div><div class="ri"><div class="ri-n">${p.n}</div><div class="ri-c">${p.d}</div></div><span class="badge ${c}" style="font-size:10px;flex-shrink:0">${t}</span></div>`;
+}
+function renderRankings(){
+  document.getElementById('ml-r').innerHTML=MLP.map(p=>rRow(p,false)).join('');
+  document.getElementById('sp-r').innerHTML=SPP.map(p=>rRow(p,false)).join('');
+  document.getElementById('mg-r').innerHTML=MGP.map(p=>rRow(p,true)).join('');
 }
 
-// ===================== NAVIGATION =====================
-function showPage(id){
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('page-'+id).classList.add('active');
-  const items = document.querySelectorAll('.nav-item');
-  items.forEach(item => { if(item.getAttribute('onclick') && item.getAttribute('onclick').includes(id)) item.classList.add('active'); });
-  closeDetail();
+const CE={'Eletrônicos':'⚡','Beleza & Cosméticos':'💄','Moda & Vestuário':'👗','Casa & Decoração':'🏠','Pet Shop':'🐾','Suplementos':'💊','Fitness':'🏋','Brinquedos':'🧸','Automotivo':'🚗','Outros':'📦'};
+function renderP(){
+  const n=prods.length;
+  document.getElementById('nb').textContent=n;
+  document.getElementById('d-cnt').textContent=n;
+  document.getElementById('p-sub').textContent=n+' produto(s) cadastrado(s)';
+  const em=document.getElementById('p-empty'),li=document.getElementById('p-list');
+  if(!n){em.style.display='block';li.style.display='none';return;}
+  em.style.display='none';li.style.display='flex';
+  li.innerHTML=prods.map((p,i)=>`
+    <div class="pcard">
+      <div class="pcard-img">${p.image?`<img src="${p.image}">`:(CE[p.cat]||'📦')}</div>
+      <div class="pcard-info">
+        <div class="pcard-n">${p.name}</div>
+        <div class="pcard-m">${[p.market,p.cat].filter(Boolean).join(' · ')}${p.link?` · <a href="${p.link}" target="_blank">Ver ↗</a>`:''}</div>
+        <div style="margin-top:5px"><span class="spill ${p.ok?'spa':'spd'}">${p.ok?'● Ativo':'○ Rascunho'}</span></div>
+      </div>
+      <div class="pcard-r">
+        <div class="pcard-p">${p.price?'R$ '+parseFloat(p.price).toFixed(2):'—'}</div>
+        <div class="pactions">
+          <button class="act" onclick="togS(${i})">✓</button>
+          <button class="act" onclick="delP(${i})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
 }
 
-// ===================== FILTERS =====================
-function filterSuppliers(cat, el){
-  activeFilter = cat;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  renderSuppliers();
+function openModal(){document.getElementById('m-ov').classList.add('open');document.body.style.overflow='hidden';clearM();}
+function closeModal(){document.getElementById('m-ov').classList.remove('open');document.body.style.overflow='';}
+function closeMOut(e){if(e.target===document.getElementById('m-ov'))closeModal();}
+function clearM(){
+  ['m-link','m-name','m-cost','m-price','m-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m-cat').value='';document.getElementById('m-market').value='';
+  document.getElementById('pp').innerHTML='';window._imgs=[];
 }
-function searchSuppliers(val){
-  searchQuery = val;
-  renderSuppliers();
+function doFetch(){
+  const link=document.getElementById('m-link').value.trim();
+  if(!link){showN('Cole um link válido');return;}
+  const btn=event.target;btn.textContent='…';btn.disabled=true;
+  setTimeout(()=>{
+    let name='',market='';
+    if(link.includes('mercadolivre')||link.includes('mercadopago')){market='Mercado Livre';const m=link.match(/\/([^/]+)_JM/);if(m)name=decodeURIComponent(m[1].replace(/-/g,' '));}
+    else if(link.includes('shopee')){market='Shopee';}
+    else if(link.includes('amazon')){market='Amazon';}
+    else if(link.includes('magalu')){market='Magalu';}
+    if(market){if(name){const n=name;document.getElementById('m-name').value=n.charAt(0).toUpperCase()+n.slice(1).toLowerCase();}document.getElementById('m-market').value=market;showN('✓ Detectado: '+market);}
+    else showN('Link não reconhecido. Preencha manualmente.');
+    btn.textContent='Buscar';btn.disabled=false;
+  },500);
+}
+function handleF(inp){
+  window._imgs=window._imgs||[];
+  const pp=document.getElementById('pp');
+  Array.from(inp.files).forEach(f=>{const r=new FileReader();r.onload=e=>{window._imgs.push(e.target.result);const img=document.createElement('img');img.src=e.target.result;pp.appendChild(img);};r.readAsDataURL(f);});
+}
+function saveProd(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){showN('⚠ Informe o nome');return;}
+  prods.push({name,link:document.getElementById('m-link').value.trim(),cost:document.getElementById('m-cost').value,price:document.getElementById('m-price').value,cat:document.getElementById('m-cat').value,market:document.getElementById('m-market').value,desc:document.getElementById('m-desc').value,image:(window._imgs&&window._imgs[0])||null,ok:true});
+  localStorage.setItem('js2_prods',JSON.stringify(prods));
+  closeModal();renderP();showN('✓ Produto salvo!');
+}
+function delP(i){if(!confirm('Remover este produto?'))return;prods.splice(i,1);localStorage.setItem('js2_prods',JSON.stringify(prods));renderP();}
+function togS(i){prods[i].ok=!prods[i].ok;localStorage.setItem('js2_prods',JSON.stringify(prods));renderP();}
+
+function showN(msg){
+  const el=document.createElement('div');el.className='notif';el.textContent=msg;document.body.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},2400);
 }
 
-// ===================== DETAIL PANEL =====================
-function openDetail(id){
-  const s = suppliers.find(x => x.id === id);
-  if(!s) return;
-  const dp = document.getElementById('detail-panel');
-  const prodsHtml = s.produtos.map(p => `<span class="dp-product-tag">${p}</span>`).join('');
-  const badges = s.badges.map(b => {
-    const [cls,txt] = b.split('|');
-    return `<span class="badge ${cls}">${txt}</span>`;
-  }).join(' ');
-  document.getElementById('detail-content').innerHTML = `
-    <div class="dp-avatar" style="background:${s.color}">${s.emoji}</div>
-    <div class="dp-name">${s.name}</div>
-    <div class="dp-cat">${s.category} · ${s.saida === 'Muito alta' ? '⭐ Saída muito alta' : '↑ Saída alta'}</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">${badges}</div>
-    <p style="font-size:14px;color:var(--muted);line-height:1.6">${s.desc}</p>
-    <div class="dp-section">
-      <div class="dp-section-title">Contato & Acesso</div>
-      <div class="dp-row"><span class="dp-row-label">Site</span><a href="https://${s.site}" target="_blank" style="color:var(--blue);text-decoration:none;font-weight:500">${s.site} ↗</a></div>
-      <div class="dp-row"><span class="dp-row-label">WhatsApp</span><span class="dp-row-val">${s.whatsapp}</span></div>
-      <div class="dp-row"><span class="dp-row-label">Instagram</span><span class="dp-row-val">${s.instagram}</span></div>
-    </div>
-    <div class="dp-section">
-      <div class="dp-section-title">Condições Comerciais</div>
-      <div class="dp-row"><span class="dp-row-label">Pedido mínimo</span><span class="dp-row-val">${s.pedidoMin}</span></div>
-      <div class="dp-row"><span class="dp-row-label">Frete</span><span class="dp-row-val">${s.frete}</span></div>
-      <div class="dp-row"><span class="dp-row-label">Prazo entrega</span><span class="dp-row-val">${s.prazo}</span></div>
-      <div class="dp-row"><span class="dp-row-label">Margem estimada</span><span class="dp-row-val" style="color:var(--green);font-weight:700">${s.margem}</span></div>
-      <div class="dp-row"><span class="dp-row-label">Modelos</span><span class="dp-row-val">${s.modelos.join(' · ')}</span></div>
-    </div>
-    <div class="dp-section">
-      <div class="dp-section-title">Produtos disponíveis</div>
-      <div class="dp-products">${prodsHtml}</div>
-    </div>
-    <div style="margin-top:24px">
-      <a href="https://${s.site}" target="_blank" style="display:block;padding:13px;background:var(--text);color:white;border-radius:var(--radius-sm);text-align:center;text-decoration:none;font-weight:600;font-size:14px">Acessar site do fornecedor ↗</a>
-    </div>`;
-  dp.classList.add('open');
-}
-function closeDetail(){
-  document.getElementById('detail-panel').classList.remove('open');
-}
-
-// ===================== PRODUCT MODAL =====================
-function openModal(){
-  document.getElementById('modal-overlay').classList.add('open');
-  clearModal();
-}
-function closeModal(){
-  document.getElementById('modal-overlay').classList.remove('open');
-}
-function closeModalOutside(e){
-  if(e.target === document.getElementById('modal-overlay')) closeModal();
-}
-function clearModal(){
-  ['prod-link','prod-name','prod-cost','prod-price','prod-desc'].forEach(id => document.getElementById(id).value='');
-  document.getElementById('prod-cat').value='';
-  document.getElementById('prod-market').value='';
-  document.getElementById('photo-preview').innerHTML='';
-  window._uploadedImages = [];
-}
-
-function fetchFromLink(){
-  const link = document.getElementById('prod-link').value.trim();
-  if(!link){ showNotif('Cole um link válido primeiro'); return; }
-  
-  const btn = event.target;
-  btn.textContent = 'Buscando...';
-  btn.disabled = true;
-
-  setTimeout(() => {
-    // Parse básico do link para tentar preencher campos
-    let name = '', market = '';
-    if(link.includes('mercadolivre') || link.includes('mercadopago')){
-      market = 'Mercado Livre';
-      const match = link.match(/\/([^/]+)_JM/);
-      if(match) name = decodeURIComponent(match[1].replace(/-/g,' '));
-    } else if(link.includes('shopee')){
-      market = 'Shopee';
-      const match = link.match(/product\/\d+\/(\d+)/);
-      if(match) name = 'Produto Shopee #'+match[1];
-    } else if(link.includes('amazon')){
-      market = 'Amazon';
-    } else if(link.includes('magalu')){
-      market = 'Magalu';
-    }
-
-    if(market){
-      if(name) document.getElementById('prod-name').value = name.charAt(0).toUpperCase()+name.slice(1).toLowerCase();
-      document.getElementById('prod-market').value = market;
-      showNotif('✓ Link detectado: '+market+'. Preencha os demais campos manualmente.');
-    } else {
-      showNotif('Link não reconhecido. Preencha manualmente.');
-    }
-    btn.textContent = 'Buscar';
-    btn.disabled = false;
-  }, 800);
-}
-
-function handleFiles(input){
-  const preview = document.getElementById('photo-preview');
-  window._uploadedImages = window._uploadedImages || [];
-  Array.from(input.files).forEach(file => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      window._uploadedImages.push(e.target.result);
-      const img = document.createElement('img');
-      img.src = e.target.result;
-      img.className = 'photo-thumb';
-      preview.appendChild(img);
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-const catEmojis = {'Eletrônicos':'⚡','Beleza & Cosméticos':'💄','Moda & Vestuário':'👗','Casa & Decoração':'🏠','Pet Shop':'🐾','Suplementos':'💊','Fitness':'🏋','Brinquedos':'🧸','Automotivo':'🚗','Outros':'📦'};
-
-function saveProduct(){
-  const name = document.getElementById('prod-name').value.trim();
-  if(!name){ showNotif('⚠ Informe o nome do produto'); return; }
-  const p = {
-    name, 
-    link: document.getElementById('prod-link').value.trim(),
-    cost: document.getElementById('prod-cost').value,
-    price: document.getElementById('prod-price').value,
-    category: document.getElementById('prod-cat').value,
-    marketplace: document.getElementById('prod-market').value,
-    desc: document.getElementById('prod-desc').value,
-    image: (window._uploadedImages && window._uploadedImages[0]) || null,
-    cat_emoji: catEmojis[document.getElementById('prod-cat').value] || '📦',
-    status: 'active',
-    created: new Date().toISOString()
-  };
-  products.push(p);
-  localStorage.setItem('jsecom_products', JSON.stringify(products));
-  closeModal();
-  renderProducts();
-  showNotif('✓ Produto "'+name+'" cadastrado com sucesso!');
-}
-
-function deleteProduct(i){
-  if(!confirm('Remover este produto?')) return;
-  products.splice(i,1);
-  localStorage.setItem('jsecom_products', JSON.stringify(products));
-  renderProducts();
-  showNotif('Produto removido');
-}
-
-function toggleStatus(i){
-  products[i].status = products[i].status === 'active' ? 'draft' : 'active';
-  localStorage.setItem('jsecom_products', JSON.stringify(products));
-  renderProducts();
-}
-
-// ===================== NOTIFICATION =====================
-function showNotif(msg){
-  const el = document.createElement('div');
-  el.className = 'notif';
-  el.textContent = msg;
-  document.body.appendChild(el);
-  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2800);
-}
-
-// ===================== INIT =====================
-renderSuppliers();
-renderRankings();
-renderProducts();
+renderS();renderRankings();renderP();
 </script>
 </body>
 </html>
